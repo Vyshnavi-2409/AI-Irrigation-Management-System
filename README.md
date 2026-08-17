@@ -113,12 +113,6 @@ http://localhost:3000
 
 ---
 
-# 📊 Project Status
-
-**Current Status:** 🚧 First Milestone Submission
-
----
-
 # 📄 License
 
 This project is developed for educational purposes as part of the **Springboard Internship 2026**.
