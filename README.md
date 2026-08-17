@@ -122,3 +122,14 @@ http://localhost:3000
 # 📄 License
 
 This project is developed for educational purposes as part of the **Springboard Internship 2026**.
+
+# 🎥 Demo Videos
+
+# Milestone 1 Demo
+
+"▶️ View Milestone 1 Demo Video" (https://drive.google.com/file/d/1yT05I49-CkO8MZ6K2wk5gXBOkQ_r_p8c/view?usp=drivesdk)
+
+# Milestone 2 Demo
+
+"▶️ View Milestone 2 Demo Video" (https://drive.google.com/file/d/159PBtkavNQIHx0l3EbX-2U_2ytK1s8vx/view?usp=drivesdk)
+
