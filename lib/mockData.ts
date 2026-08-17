@@ -9,7 +9,7 @@ import {
   IrrigationZone,
 } from './types';
 
-export const initialFarmers: Farmer[] = [
+export const initialfields: Farmer[] = [
   {
     id: 'FARM-1001',
     name: 'Rajesh Kumar Patel',

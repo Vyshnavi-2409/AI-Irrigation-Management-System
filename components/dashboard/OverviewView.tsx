@@ -60,14 +60,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   const summaryCards = [
     {
-      title: 'Total Farmers',
+      title: 'Total fields',
       value: farmerCount,
       trend: '+12.4% this month',
       isUp: true,
       icon: <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
       bgGradient: 'from-emerald-500/10 to-teal-500/5',
       borderColor: 'border-emerald-500/20',
-      tabKey: 'farmers' as NavSection,
+      tabKey: 'fields' as NavSection,
     },
     {
       title: 'Total Farms Monitored',

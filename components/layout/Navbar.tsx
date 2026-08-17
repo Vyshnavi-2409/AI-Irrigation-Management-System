@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search farmers, villages, crops, soil parameters or alerts..."
+              placeholder="Search fields, villages, crops, soil parameters or alerts..."
               className="w-full pl-10 pr-4 py-2 rounded-2xl text-sm bg-slate-100/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white dark:focus:bg-slate-900 transition-all text-slate-800 dark:text-slate-100 placeholder-slate-400"
             />
             {searchQuery && (

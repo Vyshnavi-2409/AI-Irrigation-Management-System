@@ -12,8 +12,12 @@ export default function RegisterPage() {
     name: "",
     email: "",
     phone: "",
+    village: "",
+    district: "",
+    state: "",
     password: "",
     confirmPassword: "",
+
   });
 
   const handleChange = (
@@ -40,7 +44,11 @@ export default function RegisterPage() {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
+        village: formData.village,
+        district: formData.district,
+        state: formData.state,
         password: formData.password,
+
       });
 
       if (response.data.success) {
@@ -48,10 +56,15 @@ export default function RegisterPage() {
         router.push("/login");
       }
     } catch (error: any) {
-      alert(
-        error.response?.data?.message || "Registration Failed"
-      );
-    }
+  console.log("REGISTRATION ERROR:", error);
+  console.log("RESPONSE:", error.response?.data);
+  console.log("STATUS:", error.response?.status);
+
+  alert(
+    error.response?.data?.message ||
+    `Registration Failed (${error.response?.status || "No response"})`
+  );
+}
   };
 
   return (
@@ -72,10 +85,10 @@ export default function RegisterPage() {
       </p>
 
       <div className="mt-8 space-y-4">
-        <div>🌾 Manage Your Farms Easily</div>
-        <div>💧 Save Water Efficiently</div>
-        <div>☁️ Weather-Based Irrigation</div>
-        <div>🤖 AI Crop Recommendations</div>
+        <div>👨‍🌾 Create Your Farmer Account</div>
+        <div>📍 Store Your Farm Location</div>
+        <div>☁️ Get Real-Time Weather Updates</div>
+        <div>🤖 Receive AI Irrigation Recommendations</div>
       </div>
 
     </div>
@@ -123,6 +136,37 @@ export default function RegisterPage() {
           required
           className="w-full px-4 py-3 border rounded-xl"
         />
+
+        <input
+          type="text"
+          name="village"
+          placeholder="Village"
+          value={formData.village}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-3 border rounded-xl"
+        />
+
+        <input
+          type="text"
+          name="district"
+          placeholder="District"
+          value={formData.district}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-3 border rounded-xl"
+        />
+
+        <input
+          type="text"
+          name="state"
+          placeholder="State"
+          value={formData.state}
+          onChange={handleChange}
+          required
+          className="w-full px-4 py-3 border rounded-xl"
+        />
+
 
         <input
           type="password"

@@ -111,7 +111,7 @@ export default function Home() {
             Transform agriculture with Artificial Intelligence,
             real-time weather forecasting, soil moisture monitoring,
             and intelligent irrigation recommendations that help
-            farmers save water and improve crop productivity.
+            fields save water and improve crop productivity.
 
           </p>
 
@@ -313,7 +313,7 @@ Weather Forecast
 
 <p className="mt-4 text-slate-600">
 
-Real-time weather forecasting helps farmers
+Real-time weather forecasting helps fields
 make better irrigation decisions.
 
 </p>

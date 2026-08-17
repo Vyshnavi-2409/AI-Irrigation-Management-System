@@ -1,6 +1,6 @@
 export type NavSection = 
   | 'dashboard'
-  | 'farmers'
+  | 'fields'
   | 'crops'
   | 'soil'
   | 'weather'

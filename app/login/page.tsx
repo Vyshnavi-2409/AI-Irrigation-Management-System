@@ -28,7 +28,14 @@ export default function LoginPage() {
 
 if (res.data.success) {
 
+  // Save JWT Token
   localStorage.setItem("token", res.data.token);
+
+  // Save Logged-in Farmer Details
+  localStorage.setItem(
+    "user",
+    JSON.stringify(res.data.user)
+  );
 
   alert(res.data.message);
 

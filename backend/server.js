@@ -5,13 +5,13 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/database");
 
 // Routes
-const farmerRoutes = require("./routes/farmerRoutes");
+const fieldRoutes = require("./routes/fieldRoutes");
 const authRoutes = require("./routes/authRoutes");
 const weatherRoutes = require("./routes/weatherRoutes");
+const sensorRoutes = require("./routes/sensorRoutes");
 
-// Load Environment Variables
+// Load environment variables
 dotenv.config();
-console.log(process.env)
 
 // Connect Database
 connectDB();
@@ -31,9 +31,10 @@ app.get("/", (req, res) => {
 });
 
 // API Routes
-app.use("/api/farmers", farmerRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/fields", fieldRoutes);
 app.use("/api/weather", weatherRoutes);
+app.use("/api/sensors",sensorRoutes);
 
 // Server
 const PORT = process.env.PORT || 5000;
