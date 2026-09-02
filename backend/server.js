@@ -9,6 +9,7 @@ const fieldRoutes = require("./routes/fieldRoutes");
 const authRoutes = require("./routes/authRoutes");
 const weatherRoutes = require("./routes/weatherRoutes");
 const sensorRoutes = require("./routes/sensorRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 // Load environment variables
 dotenv.config();
@@ -35,6 +36,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/fields", fieldRoutes);
 app.use("/api/weather", weatherRoutes);
 app.use("/api/sensors",sensorRoutes);
+app.use("/api/notifications",notificationRoutes);
 
 // Server
 const PORT = process.env.PORT || 5000;

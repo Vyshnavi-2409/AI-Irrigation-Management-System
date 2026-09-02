@@ -27,6 +27,19 @@ const sensorDataSchema = new mongoose.Schema(
       max: 100,
     },
 
+    rainfall: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+
+    waterTankLevel: {
+      type: Number,
+      default: null,
+      min: 0,
+      max: 100,
+    },
+
     timestamp: {
       type: Date,
       default: Date.now,
@@ -37,4 +50,7 @@ const sensorDataSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("SensorData", sensorDataSchema);
+module.exports = mongoose.model(
+  "SensorData",
+  sensorDataSchema
+);

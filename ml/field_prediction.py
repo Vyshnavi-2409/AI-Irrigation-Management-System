@@ -2,8 +2,14 @@ import pandas as pd
 from pathlib import Path
 
 from model_training import gradient_boosting
-from data_preprocessing import preprocessor, label_encoder
-from water_requirement_model import water_model
+from data_preprocessing import (
+    preprocessor as classification_preprocessor,
+    label_encoder,
+)
+from water_requirement_model import (
+    water_model,
+    preprocessor as water_preprocessor,
+)
 
 
 # ============================================================
@@ -27,7 +33,7 @@ df = pd.read_csv(DATA_PATH)
 
 
 # ============================================================
-# FEATURES USED BY THE TRAINED ML MODEL
+# FEATURES USED BY BOTH MODELS
 # ============================================================
 
 FEATURE_COLUMNS = [
@@ -52,7 +58,7 @@ FEATURE_COLUMNS = [
     "field_area_hectare",
     "mulching_used",
     "previous_irrigation_mm",
-    "region"
+    "region",
 ]
 
 
@@ -85,7 +91,6 @@ def find_reference_row(field):
         if not matches.empty:
             candidates = matches
 
-
     # --------------------------------------------------------
     # Match soil
     # --------------------------------------------------------
@@ -103,9 +108,8 @@ def find_reference_row(field):
         if not matches.empty:
             candidates = matches
 
-
     # --------------------------------------------------------
-    # Match region when available
+    # Match region
     # --------------------------------------------------------
 
     if region:
@@ -121,17 +125,13 @@ def find_reference_row(field):
         if not matches.empty:
             candidates = matches
 
-
     # --------------------------------------------------------
-    # If no match remains, use complete dataset
-    # rather than forcing the first row.
+    # Fallback
     # --------------------------------------------------------
 
     if candidates.empty:
         candidates = df
 
-
-    # Return the first matching reference row.
     return candidates.iloc[0].copy()
 
 
@@ -142,47 +142,37 @@ def find_reference_row(field):
 def build_field_features(
     field,
     sensor=None,
-    weather=None
+    weather=None,
 ):
 
     sensor = sensor or {}
     weather = weather or {}
 
-
     # --------------------------------------------------------
-    # FIND REFERENCE DATA
+    # Reference row
     # --------------------------------------------------------
 
     reference_row = find_reference_row(field)
 
-
-    # --------------------------------------------------------
-    # Start with reference values
-    #
-    # These are used only for information that the application
-    # currently does not provide.
-    # --------------------------------------------------------
-
     features = {}
+
+    # --------------------------------------------------------
+    # Start with reference dataset values
+    # --------------------------------------------------------
 
     for column in FEATURE_COLUMNS:
 
         features[column] = reference_row[column]
 
-
     # ========================================================
     # FIELD DATA
     # ========================================================
 
-    if field.get("cropType"):
-
+    if field.get("cropType") is not None:
         features["crop_type"] = field["cropType"]
 
-
-    if field.get("soilType"):
-
+    if field.get("soilType") is not None:
         features["soil_type"] = field["soilType"]
-
 
     # --------------------------------------------------------
     # Area: Acres -> Hectares
@@ -202,19 +192,13 @@ def build_field_features(
 
             pass
 
-
     # ========================================================
     # LOCATION
     # ========================================================
 
-    # Region can come directly from the field.
-
     if field.get("region"):
 
         features["region"] = field["region"]
-
-    # If region isn't available, create a useful region
-    # from district/state.
 
     elif field.get("district"):
 
@@ -223,7 +207,6 @@ def build_field_features(
     elif field.get("state"):
 
         features["region"] = field["state"]
-
 
     # ========================================================
     # SENSOR DATA
@@ -235,20 +218,17 @@ def build_field_features(
             sensor["soilMoisture"]
         )
 
-
     if sensor.get("temperature") is not None:
 
         features["temperature_c"] = float(
             sensor["temperature"]
         )
 
-
     if sensor.get("humidity") is not None:
 
         features["humidity"] = float(
             sensor["humidity"]
         )
-
 
     # ========================================================
     # WEATHER DATA
@@ -266,13 +246,11 @@ def build_field_features(
             weather["temperature_c"]
         )
 
-
     if weather.get("humidity") is not None:
 
         features["humidity"] = float(
             weather["humidity"]
         )
-
 
     if weather.get("rainfall_mm") is not None:
 
@@ -280,20 +258,17 @@ def build_field_features(
             weather["rainfall_mm"]
         )
 
-
     if weather.get("wind_speed_kmh") is not None:
 
         features["wind_speed_kmh"] = float(
             weather["wind_speed_kmh"]
         )
 
-
     if weather.get("sunlight_hours") is not None:
 
         features["sunlight_hours"] = float(
             weather["sunlight_hours"]
         )
-
 
     # ========================================================
     # ADDITIONAL FIELD VALUES
@@ -341,13 +316,11 @@ def build_field_features(
             "region",
     }
 
-
     for field_key, model_key in optional_mapping.items():
 
         if field.get(field_key) is not None:
 
             features[model_key] = field[field_key]
-
 
     # ========================================================
     # CREATE DATAFRAME
@@ -355,9 +328,8 @@ def build_field_features(
 
     feature_df = pd.DataFrame(
         [features],
-        columns=FEATURE_COLUMNS
+        columns=FEATURE_COLUMNS,
     )
-
 
     return feature_df
 
@@ -369,67 +341,65 @@ def build_field_features(
 def predict_field_irrigation(
     field,
     sensor=None,
-    weather=None
+    weather=None,
 ):
 
-    # --------------------------------------------------------
-    # Build actual field feature row
-    # --------------------------------------------------------
+    # ========================================================
+    # BUILD FEATURES
+    # ========================================================
 
     feature_df = build_field_features(
         field=field,
         sensor=sensor,
-        weather=weather
+        weather=weather,
     )
 
+    # ========================================================
+    # CLASSIFICATION MODEL
+    # ========================================================
 
-    # --------------------------------------------------------
-    # PREPROCESS USING SAME PREPROCESSOR USED DURING TRAINING
-    # --------------------------------------------------------
-
-    processed = preprocessor.transform(
-        feature_df
+    classification_processed = (
+        classification_preprocessor.transform(
+            feature_df
+        )
     )
-
-
-    # ========================================================
-    # IRRIGATION CLASSIFICATION
-    # ========================================================
 
     prediction = gradient_boosting.predict(
-        processed
+        classification_processed
     )
-
 
     probabilities = gradient_boosting.predict_proba(
-        processed
+        classification_processed
     )
 
-
-    predicted_class = label_encoder.inverse_transform(
-        prediction
-    )[0]
-
+    predicted_class = (
+        label_encoder.inverse_transform(
+            prediction
+        )[0]
+    )
 
     confidence = float(
         probabilities.max() * 100
     )
 
+    # ========================================================
+    # WATER REQUIREMENT MODEL
+    # ========================================================
 
-    # ========================================================
-    # WATER REQUIREMENT
-    # ========================================================
+    water_processed = (
+        water_preprocessor.transform(
+            feature_df
+        )
+    )
 
     predicted_water = water_model.predict(
-        processed
+        water_processed
     )[0]
-
 
     predicted_water = max(
         0,
-        float(predicted_water)
+        float(predicted_water),
     )
-
 
     # ========================================================
     # FIELD AREA
@@ -441,7 +411,6 @@ def predict_field_irrigation(
         ].iloc[0]
     )
 
-
     # ========================================================
     # TOTAL WATER
     # ========================================================
@@ -452,22 +421,19 @@ def predict_field_irrigation(
         * 10000
     )
 
-
     # ========================================================
     # PUMP FLOW RATE
     # ========================================================
 
     pump_flow_rate = 1000
 
-
     irrigation_duration_minutes = (
         total_water_litres
         / pump_flow_rate
     )
 
-
     # ========================================================
-    # SCHEDULE
+    # IRRIGATION SCHEDULE
     # ========================================================
 
     if predicted_class == "High":
@@ -482,7 +448,6 @@ def predict_field_irrigation(
             "to reduce evaporation."
         )
 
-
     elif predicted_class == "Medium":
 
         recommended_time = "Morning or Evening"
@@ -495,7 +460,6 @@ def predict_field_irrigation(
             "water loss."
         )
 
-
     else:
 
         recommended_time = "No immediate irrigation"
@@ -506,7 +470,6 @@ def predict_field_irrigation(
             "Irrigation requirement is low. "
             "Continue monitoring soil moisture."
         )
-
 
     # ========================================================
     # FINAL RESULT
@@ -532,7 +495,7 @@ def predict_field_irrigation(
         "irrigation_duration_minutes":
             round(
                 irrigation_duration_minutes,
-                2
+                2,
             ),
 
         "recommended_time":
@@ -542,7 +505,7 @@ def predict_field_irrigation(
             priority,
 
         "recommendation":
-            recommendation
+            recommendation,
     }
 
 
@@ -567,7 +530,6 @@ if __name__ == "__main__":
         "region": "Tirupati",
     }
 
-
     test_sensor = {
 
         "soilMoisture": 32.5,
@@ -576,7 +538,6 @@ if __name__ == "__main__":
 
         "humidity": 65,
     }
-
 
     test_weather = {
 
@@ -587,20 +548,30 @@ if __name__ == "__main__":
         "rainfall_mm": 0,
 
         "wind_speed_kmh": 10,
+
     }
 
-
     result = predict_field_irrigation(
+
         field=test_field,
+
         sensor=test_sensor,
-        weather=test_weather
+
+        weather=test_weather,
+
     )
 
+    print(
+        "\n======================================"
+    )
 
-    print("\n======================================")
-    print("FIELD-SPECIFIC AI IRRIGATION RESULT")
-    print("======================================")
+    print(
+        "FIELD-SPECIFIC AI IRRIGATION RESULT"
+    )
 
+    print(
+        "======================================"
+    )
 
     for key, value in result.items():
 

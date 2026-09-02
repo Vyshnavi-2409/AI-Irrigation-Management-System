@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import api from "@/app/lib/api";
+import {
+  translations,
+  Language,
+} from "@/app/lib/translations";
 
 export default function FieldDetailsPage() {
   const params = useParams();
@@ -13,6 +17,26 @@ export default function FieldDetailsPage() {
 
   const [loading, setLoading] = useState(true);
   const [weatherLoading, setWeatherLoading] = useState(false);
+
+  // =====================================================
+  // LANGUAGE
+  // =====================================================
+
+  const [language, setLanguage] = useState<Language>("en");
+
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("language");
+
+    if (
+      savedLanguage === "en" ||
+      savedLanguage === "te" ||
+      savedLanguage === "hi"
+    ) {
+      setLanguage(savedLanguage);
+    }
+  }, []);
+
+  const t = translations[language];
 
   // =====================================================
   // ML IRRIGATION PREDICTION
@@ -31,9 +55,9 @@ export default function FieldDetailsPage() {
 
   const fieldId = params.id as string;
 
-  /* =====================================================
-     FETCH FIELD DETAILS
-  ===================================================== */
+  // =====================================================
+  // FETCH FIELD DETAILS
+  // =====================================================
 
   useEffect(() => {
     const fetchField = async () => {
@@ -53,9 +77,9 @@ export default function FieldDetailsPage() {
     }
   }, [fieldId]);
 
-  /* =====================================================
-     FETCH WEATHER USING FIELD LOCATION
-  ===================================================== */
+  // =====================================================
+  // FETCH WEATHER
+  // =====================================================
 
   useEffect(() => {
     const fetchWeather = async () => {
@@ -83,180 +107,254 @@ export default function FieldDetailsPage() {
     }
   }, [field]);
 
-  /* =====================================================
-     FETCH ML IRRIGATION RESULT
-  ===================================================== */
+  // =====================================================
+  // FETCH ML IRRIGATION RESULT
+  // =====================================================
 
   useEffect(() => {
-  const fetchIrrigationResult = async () => {
+    const fetchIrrigationResult = async () => {
+      if (!field) {
+        return;
+      }
 
-    if (!field) {
-      return;
-    }
+      try {
+        const params = new URLSearchParams();
 
-    try {
-
-      const params = new URLSearchParams();
-
-      // =========================
-      // FIELD DATA
-      // =========================
-
-      params.set(
-        "crop_type",
-        field.cropType || "Wheat"
-      );
-
-      params.set(
-        "soil_type",
-        field.soilType || "Black Soil"
-      );
-
-      params.set(
-        "field_area_acres",
-        String(field.area ?? 2)
-      );
-
-      // =========================
-      // SOIL / SENSOR DATA
-      // =========================
-
-      if (field.soilMoisture !== undefined) {
         params.set(
-          "soil_moisture",
-          String(field.soilMoisture)
+          "crop_type",
+          field.cropType || "Wheat"
         );
-      }
 
-      if (field.soilPh !== undefined) {
         params.set(
-          "soil_ph",
-          String(field.soilPh)
+          "soil_type",
+          field.soilType || "Black Soil"
         );
-      }
 
-      if (field.organicCarbon !== undefined) {
         params.set(
-          "organic_carbon",
-          String(field.organicCarbon)
+          "field_area_acres",
+          String(field.area ?? 2)
+        );
+
+        if (field.cropGrowthStage) {
+          params.set(
+            "crop_growth_stage",
+            field.cropGrowthStage
+          );
+        }
+
+        if (field.soilMoisture !== undefined) {
+          params.set(
+            "soil_moisture",
+            String(field.soilMoisture)
+          );
+        }
+
+        if (field.soilPh !== undefined) {
+          params.set(
+            "soil_ph",
+            String(field.soilPh)
+          );
+        }
+
+        if (field.organicCarbon !== undefined) {
+          params.set(
+            "organic_carbon",
+            String(field.organicCarbon)
+          );
+        }
+
+        if (field.electricalConductivity !== undefined) {
+          params.set(
+            "electrical_conductivity",
+            String(field.electricalConductivity)
+          );
+        }
+
+        if (field.nitrogen !== undefined) {
+          params.set(
+            "N",
+            String(field.nitrogen)
+          );
+        }
+
+        if (field.phosphorus !== undefined) {
+          params.set(
+            "P",
+            String(field.phosphorus)
+          );
+        }
+
+        if (field.potassium !== undefined) {
+          params.set(
+            "K",
+            String(field.potassium)
+          );
+        }
+
+        if (weather?.temp !== undefined) {
+          params.set(
+            "temperature",
+            String(weather.temp)
+          );
+        }
+
+        if (weather?.humidity !== undefined) {
+          params.set(
+            "humidity",
+            String(weather.humidity)
+          );
+        }
+
+        if (field.rainfall_mm !== undefined) {
+          params.set(
+            "rainfall_mm",
+            String(field.rainfall_mm)
+          );
+        }
+
+        if (field.sunlight_hours !== undefined) {
+          params.set(
+            "sunlight_hours",
+            String(field.sunlight_hours)
+          );
+        }
+
+        if (field.wind_speed_kmh !== undefined) {
+          params.set(
+            "wind_speed_kmh",
+            String(field.wind_speed_kmh)
+          );
+        }
+
+        if (field.season) {
+          params.set(
+            "season",
+            field.season
+          );
+        }
+
+        if (field.irrigationType) {
+          params.set(
+            "irrigation_type",
+            field.irrigationType
+          );
+        }
+
+        if (field.waterSource) {
+          params.set(
+            "water_source",
+            field.waterSource
+          );
+        }
+
+        if (field.mulchingUsed) {
+          params.set(
+            "mulching_used",
+            field.mulchingUsed
+          );
+        }
+
+        if (field.previousIrrigationMm !== undefined) {
+          params.set(
+            "previous_irrigation_mm",
+            String(field.previousIrrigationMm)
+          );
+        }
+
+        if (field.region) {
+          params.set(
+            "region",
+            field.region
+          );
+        }
+
+        if (field._id) {
+          params.set(
+            "farm_id",
+            field._id
+          );
+        }
+
+        if (field.fieldName) {
+          params.set(
+            "farm_name",
+            field.fieldName
+          );
+        }
+
+        const location =
+          field.village ||
+          field.district ||
+          field.state ||
+          field.country;
+
+        if (location) {
+          params.set(
+            "location",
+            location
+          );
+        }
+
+        const url =
+          `http://127.0.0.1:8000/api/irrigation-result?${params.toString()}`;
+
+        console.log(
+          "Sending FIELD-SPECIFIC ML request:",
+          url
+        );
+
+        const response = await fetch(url, {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `ML API failed: ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        console.log(
+          "FIELD:",
+          field.fieldName
+        );
+
+        console.log(
+          "ML RESULT:",
+          data
+        );
+
+        setMlIrrigation({
+          need: data.irrigation_need,
+          confidence: data.confidence,
+          waterRequirement:
+            data.water_requirement_mm,
+          totalWater:
+            data.total_water_litres,
+          duration:
+            data.irrigation_duration_minutes,
+          recommendedTime:
+            data.recommended_time,
+          priority:
+            data.priority,
+          recommendation:
+            data.recommendation,
+        });
+      } catch (error) {
+        console.error(
+          "ML Irrigation API Error:",
+          error
         );
       }
+    };
 
-      if (field.electricalConductivity !== undefined) {
-        params.set(
-          "electrical_conductivity",
-          String(field.electricalConductivity)
-        );
-      }
+    fetchIrrigationResult();
+  }, [field, weather]);
 
-      if (field.nitrogen !== undefined) {
-        params.set(
-          "N",
-          String(field.nitrogen)
-        );
-      }
-
-      if (field.phosphorus !== undefined) {
-        params.set(
-          "P",
-          String(field.phosphorus)
-        );
-      }
-
-      if (field.potassium !== undefined) {
-        params.set(
-          "K",
-          String(field.potassium)
-        );
-      }
-
-      // =========================
-      // WEATHER DATA
-      // =========================
-
-      if (weather?.temp !== undefined) {
-        params.set(
-          "temperature",
-          String(weather.temp)
-        );
-      }
-
-      if (weather?.humidity !== undefined) {
-        params.set(
-          "humidity",
-          String(weather.humidity)
-        );
-      }
-
-      // =========================
-      // LOCATION / REGION
-      // =========================
-
-      if (field.region) {
-        params.set(
-          "region",
-          field.region
-        );
-      }
-
-      const url =
-        `http://127.0.0.1:8000/api/irrigation-result?${params.toString()}`;
-
-      console.log(
-        "Sending FIELD-SPECIFIC ML request:",
-        url
-      );
-
-      const response = await fetch(url, {
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `ML API failed: ${response.status}`
-        );
-      }
-
-      const data = await response.json();
-
-      console.log(
-        "FIELD:",
-        field.fieldName
-      );
-
-      console.log(
-        "ML RESULT:",
-        data
-      );
-
-      setMlIrrigation({
-        need: data.irrigation_need,
-        confidence: data.confidence,
-        waterRequirement: data.water_requirement_mm,
-        totalWater: data.total_water_litres,
-        duration: data.irrigation_duration_minutes,
-        recommendedTime: data.recommended_time,
-        priority: data.priority,
-        recommendation: data.recommendation,
-      });
-
-    } catch (error) {
-
-      console.error(
-        "ML Irrigation API Error:",
-        error
-      );
-
-    }
-  };
-
-  fetchIrrigationResult();
-
-}, [field, weather]);
- 
-  /* =====================================================
-     LOADING
-  ===================================================== */
+  // =====================================================
+  // LOADING
+  // =====================================================
 
   if (loading) {
     return (
@@ -265,20 +363,28 @@ export default function FieldDetailsPage() {
           <div className="text-6xl">🌾</div>
 
           <h2 className="text-2xl font-bold text-green-700 mt-4">
-            Loading Field Details...
+            {language === "te"
+              ? "పొలం వివరాలు లోడ్ అవుతున్నాయి..."
+              : language === "hi"
+              ? "खेत की जानकारी लोड हो रही है..."
+              : "Loading Field Details..."}
           </h2>
 
           <p className="text-gray-500 mt-2">
-            Please wait
+            {language === "te"
+              ? "దయచేసి వేచి ఉండండి"
+              : language === "hi"
+              ? "कृपया प्रतीक्षा करें"
+              : "Please wait"}
           </p>
         </div>
       </div>
     );
   }
 
-  /* =====================================================
-     FIELD NOT FOUND
-  ===================================================== */
+  // =====================================================
+  // FIELD NOT FOUND
+  // =====================================================
 
   if (!field) {
     return (
@@ -287,18 +393,31 @@ export default function FieldDetailsPage() {
           <div className="text-6xl">🌾</div>
 
           <h2 className="text-2xl font-bold text-red-600 mt-4">
-            Field Not Found
+            {language === "te"
+              ? "పొలం కనుగొనబడలేదు"
+              : language === "hi"
+              ? "खेत नहीं मिला"
+              : "Field Not Found"}
           </h2>
 
           <p className="text-gray-500 mt-2">
-            The requested agricultural field does not exist.
+            {language === "te"
+              ? "అభ్యర్థించిన వ్యవసాయ పొలం అందుబాటులో లేదు."
+              : language === "hi"
+              ? "अनुरोधित कृषि खेत उपलब्ध नहीं है।"
+              : "The requested agricultural field does not exist."}
           </p>
 
           <button
             onClick={() => router.push("/dashboard")}
             className="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl"
           >
-            ← Back to Dashboard
+            ←{" "}
+            {language === "te"
+              ? "డాష్‌బోర్డ్‌కు తిరిగి వెళ్లండి"
+              : language === "hi"
+              ? "डैशबोर्ड पर वापस जाएं"
+              : "Back to Dashboard"}
           </button>
         </div>
       </div>
@@ -308,9 +427,9 @@ export default function FieldDetailsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-100">
 
-      {/* =================================================
+      {/* =====================================================
           HEADER
-      ================================================= */}
+      ===================================================== */}
 
       <div className="bg-gradient-to-r from-green-700 via-emerald-600 to-lime-500">
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 text-white">
@@ -319,7 +438,7 @@ export default function FieldDetailsPage() {
             onClick={() => router.push("/dashboard")}
             className="bg-white/20 hover:bg-white/30 px-5 py-2 rounded-xl mb-6 transition"
           >
-            ← Back to My Fields
+            ← {t.fields}
           </button>
 
           <h1 className="text-4xl md:text-5xl font-extrabold">
@@ -327,11 +446,16 @@ export default function FieldDetailsPage() {
           </h1>
 
           <p className="mt-3 text-green-100 text-lg">
-            Smart Field Monitoring & Irrigation Management
+            {language === "te"
+              ? "స్మార్ట్ పొలం పర్యవేక్షణ మరియు నీటిపారుదల నిర్వహణ"
+              : language === "hi"
+              ? "स्मार्ट खेत निगरानी और सिंचाई प्रबंधन"
+              : "Smart Field Monitoring & Irrigation Management"}
           </p>
 
           <p className="mt-2 text-green-100">
-            📍 {field.village}, {field.district}, {field.state}
+            📍 {field.village}, {field.district},{" "}
+            {field.state}
           </p>
 
         </div>
@@ -339,13 +463,13 @@ export default function FieldDetailsPage() {
 
       <div className="max-w-7xl mx-auto px-6 py-10">
 
-        {/* =================================================
+        {/* =====================================================
             FIELD INFORMATION
-        ================================================= */}
+        ===================================================== */}
 
         <div className="grid lg:grid-cols-3 gap-8">
 
-          {/* FIELD IMAGE */}
+          {/* IMAGE */}
 
           <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
 
@@ -365,7 +489,7 @@ export default function FieldDetailsPage() {
               </h2>
 
               <p className="text-gray-500 mt-2">
-                🌱 Crop:{" "}
+                🌱 {t.cropType}:{" "}
                 <span className="font-semibold text-gray-700">
                   {field.cropType}
                 </span>
@@ -379,50 +503,55 @@ export default function FieldDetailsPage() {
           <div className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-8">
 
             <h2 className="text-3xl font-bold text-green-700 mb-6">
-              🌿 Field Information
+              🌿{" "}
+              {language === "te"
+                ? "పొలం సమాచారం"
+                : language === "hi"
+                ? "खेत की जानकारी"
+                : "Field Information"}
             </h2>
 
             <div className="grid md:grid-cols-2 gap-5">
 
               <InfoCard
                 icon="🌱"
-                title="Crop Type"
+                title={t.cropType}
                 value={field.cropType}
               />
 
               <InfoCard
                 icon="🟤"
-                title="Soil Type"
+                title={t.soilType}
                 value={field.soilType}
               />
 
               <InfoCard
                 icon="📏"
-                title="Area"
+                title={t.farmSize}
                 value={`${field.area} Acres`}
               />
 
               <InfoCard
                 icon="🌍"
-                title="Country"
+                title={t.country}
                 value={field.country}
               />
 
               <InfoCard
                 icon="🏛️"
-                title="State"
+                title={t.state}
                 value={field.state}
               />
 
               <InfoCard
                 icon="📍"
-                title="District"
+                title={t.district}
                 value={field.district}
               />
 
               <InfoCard
                 icon="🏡"
-                title="Village"
+                title={t.village}
                 value={field.village}
               />
 
@@ -442,22 +571,28 @@ export default function FieldDetailsPage() {
           </div>
         </div>
 
-        {/* =================================================
+        {/* =====================================================
             WEATHER
-        ================================================= */}
+        ===================================================== */}
 
         <div className="mt-8 bg-white rounded-3xl shadow-xl p-8">
 
           <div className="flex justify-between items-center mb-6">
 
             <div>
+
               <h2 className="text-3xl font-bold text-green-700">
-                🌦 Live Weather
+                🌦 {t.weatherInformation}
               </h2>
 
               <p className="text-gray-500 mt-2">
-                Weather for this field's exact location
+                {language === "te"
+                  ? "ఈ పొలం యొక్క ఖచ్చితమైన ప్రదేశానికి సంబంధించిన వాతావరణం"
+                  : language === "hi"
+                  ? "इस खेत के सटीक स्थान का मौसम"
+                  : "Weather for this field's exact location"}
               </p>
+
             </div>
 
             <div className="text-5xl">
@@ -471,7 +606,11 @@ export default function FieldDetailsPage() {
             <div className="bg-green-50 rounded-2xl p-8 text-center">
 
               <p className="font-semibold text-green-700">
-                Loading weather...
+                {language === "te"
+                  ? "వాతావరణం లోడ్ అవుతోంది..."
+                  : language === "hi"
+                  ? "मौसम लोड हो रहा है..."
+                  : "Loading weather..."}
               </p>
 
             </div>
@@ -482,25 +621,31 @@ export default function FieldDetailsPage() {
 
               <WeatherCard
                 icon="🌡️"
-                title="Temperature"
+                title={t.temperature}
                 value={`${weather.temp}°C`}
               />
 
               <WeatherCard
                 icon="💧"
-                title="Humidity"
+                title={t.humidity}
                 value={`${weather.humidity}%`}
               />
 
               <WeatherCard
                 icon="☁️"
-                title="Condition"
+                title={t.condition}
                 value={weather.condition}
               />
 
               <WeatherCard
                 icon="💨"
-                title="Wind Speed"
+                title={
+                  language === "te"
+                    ? "గాలి వేగం"
+                    : language === "hi"
+                    ? "हवा की गति"
+                    : "Wind Speed"
+                }
                 value={`${weather.windSpeed || 0} m/s`}
               />
 
@@ -511,17 +656,22 @@ export default function FieldDetailsPage() {
             <div className="bg-yellow-50 border border-yellow-200 p-6 rounded-2xl">
 
               <p className="font-semibold text-yellow-800">
-                Weather data is currently unavailable.
+                {language === "te"
+                  ? "ప్రస్తుతం వాతావరణ సమాచారం అందుబాటులో లేదు."
+                  : language === "hi"
+                  ? "मौसम की जानकारी वर्तमान में उपलब्ध नहीं है।"
+                  : "Weather data is currently unavailable."}
               </p>
 
             </div>
+
           )}
 
         </div>
 
-        {/* =================================================
-            AI RECOMMENDATION - MILESTONE 2
-        ================================================= */}
+        {/* =====================================================
+            AI RECOMMENDATION
+        ===================================================== */}
 
         <div className="mt-8 bg-gradient-to-r from-green-700 to-emerald-600 rounded-3xl shadow-xl p-8 text-white">
 
@@ -536,11 +686,15 @@ export default function FieldDetailsPage() {
             <div>
 
               <h2 className="text-3xl font-bold">
-                AI Irrigation Recommendation
+                {t.aiRecommendation}
               </h2>
 
               <p className="text-green-100 mt-1">
-                Field-specific ML irrigation analysis
+                {language === "te"
+                  ? "పొలానికి సంబంధించిన ML నీటిపారుదల విశ్లేషణ"
+                  : language === "hi"
+                  ? "खेत-विशिष्ट ML सिंचाई विश्लेषण"
+                  : "Field-specific ML irrigation analysis"}
               </p>
 
             </div>
@@ -552,11 +706,20 @@ export default function FieldDetailsPage() {
           <div className="mt-7 rounded-2xl p-6 border-l-4 border-yellow-400 bg-white/10">
 
             <p className="text-sm uppercase font-semibold text-green-100">
-              Today's Recommendation
+              {language === "te"
+                ? "ఈరోజు సిఫార్సు"
+                : language === "hi"
+                ? "आज की सिफारिश"
+                : "Today's Recommendation"}
             </p>
 
             <h3 className="text-2xl font-bold mt-2">
-              💧 {mlIrrigation.need} Irrigation Recommended
+              💧 {mlIrrigation.need}{" "}
+              {language === "te"
+                ? "నీటిపారుదల సిఫార్సు"
+                : language === "hi"
+                ? "सिंचाई की सिफारिश"
+                : "Irrigation Recommended"}
             </h3>
 
             <p className="text-lg mt-3 leading-8">
@@ -566,7 +729,11 @@ export default function FieldDetailsPage() {
             <div className="mt-4">
 
               <span className="text-green-100">
-                AI Confidence:
+                {language === "te"
+                  ? "AI నమ్మక స్థాయి:"
+                  : language === "hi"
+                  ? "AI विश्वास:"
+                  : "AI Confidence:"}
               </span>
 
               <strong className="text-white ml-2 text-xl">
@@ -577,18 +744,18 @@ export default function FieldDetailsPage() {
 
           </div>
 
-          {/* =================================================
-              ML DETAILS
-          ================================================= */}
+          {/* ML DETAILS */}
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-
-            {/* IRRIGATION REQUIREMENT */}
 
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Irrigation Requirement
+                {language === "te"
+                  ? "నీటిపారుదల అవసరం"
+                  : language === "hi"
+                  ? "सिंचाई आवश्यकता"
+                  : "Irrigation Requirement"}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -597,12 +764,14 @@ export default function FieldDetailsPage() {
 
             </div>
 
-            {/* CONFIDENCE */}
-
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Confidence
+                {language === "te"
+                  ? "నమ్మక స్థాయి"
+                  : language === "hi"
+                  ? "विश्वास"
+                  : "Confidence"}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -611,12 +780,14 @@ export default function FieldDetailsPage() {
 
             </div>
 
-            {/* WATER REQUIREMENT */}
-
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Water Requirement
+                {language === "te"
+                  ? "నీటి అవసరం"
+                  : language === "hi"
+                  ? "पानी की आवश्यकता"
+                  : "Water Requirement"}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -625,12 +796,14 @@ export default function FieldDetailsPage() {
 
             </div>
 
-            {/* PRIORITY */}
-
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Priority
+                {language === "te"
+                  ? "ప్రాధాన్యత"
+                  : language === "hi"
+                  ? "प्राथमिकता"
+                  : "Priority"}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -641,36 +814,44 @@ export default function FieldDetailsPage() {
 
           </div>
 
-          {/* =================================================
-              WATER + TIME DETAILS
-          ================================================= */}
+          {/* WATER + TIME */}
 
           <div className="grid md:grid-cols-2 gap-4 mt-4">
-
-            {/* TOTAL WATER */}
 
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Total Water Required
+                {language === "te"
+                  ? "మొత్తం అవసరమైన నీరు"
+                  : language === "hi"
+                  ? "कुल आवश्यक पानी"
+                  : "Total Water Required"}
               </p>
 
               <p className="text-xl font-bold mt-1">
-                {Number(mlIrrigation.totalWater).toLocaleString()} litres
+                {Number(
+                  mlIrrigation.totalWater
+                ).toLocaleString()}{" "}
+                litres
               </p>
 
             </div>
 
-            {/* DURATION */}
-
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100 text-sm">
-                Estimated Irrigation Duration
+                {language === "te"
+                  ? "అంచనా నీటిపారుదల వ్యవధి"
+                  : language === "hi"
+                  ? "अनुमानित सिंचाई अवधि"
+                  : "Estimated Irrigation Duration"}
               </p>
 
               <p className="text-xl font-bold mt-1">
-                {Number(mlIrrigation.duration).toLocaleString()} minutes
+                {Number(
+                  mlIrrigation.duration
+                ).toLocaleString()}{" "}
+                minutes
               </p>
 
             </div>
@@ -682,7 +863,11 @@ export default function FieldDetailsPage() {
           <div className="mt-4 bg-white/10 rounded-2xl p-5">
 
             <p className="text-green-100 text-sm">
-              Recommended Irrigation Time
+              {language === "te"
+                ? "సిఫార్సు చేసిన నీటిపారుదల సమయం"
+                : language === "hi"
+                ? "अनुशंसित सिंचाई समय"
+                : "Recommended Irrigation Time"}
             </p>
 
             <p className="text-xl font-bold mt-1">
@@ -698,7 +883,7 @@ export default function FieldDetailsPage() {
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100">
-                Crop
+                {t.cropType}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -710,7 +895,7 @@ export default function FieldDetailsPage() {
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100">
-                Soil
+                {t.soilType}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -722,7 +907,7 @@ export default function FieldDetailsPage() {
             <div className="bg-white/10 rounded-2xl p-5">
 
               <p className="text-green-100">
-                Farm Area
+                {t.farmSize}
               </p>
 
               <p className="text-xl font-bold mt-1">
@@ -735,14 +920,19 @@ export default function FieldDetailsPage() {
 
         </div>
 
-        {/* =================================================
+        {/* =====================================================
             SOIL ANALYSIS
-        ================================================= */}
+        ===================================================== */}
 
         <div className="mt-8 bg-white rounded-3xl shadow-xl p-8">
 
           <h2 className="text-3xl font-bold text-green-700 mb-6">
-            🟤 Soil Analysis
+            🟤{" "}
+            {language === "te"
+              ? "నేల విశ్లేషణ"
+              : language === "hi"
+              ? "मिट्टी विश्लेषण"
+              : "Soil Analysis"}
           </h2>
 
           <div className="grid md:grid-cols-3 gap-5">
@@ -750,7 +940,7 @@ export default function FieldDetailsPage() {
             <div className="bg-amber-50 rounded-2xl p-6">
 
               <p className="text-gray-500">
-                Soil Type
+                {t.soilType}
               </p>
 
               <p className="text-2xl font-bold text-amber-700 mt-2">
@@ -762,11 +952,19 @@ export default function FieldDetailsPage() {
             <div className="bg-green-50 rounded-2xl p-6">
 
               <p className="text-gray-500">
-                Water Management
+                {language === "te"
+                  ? "నీటి నిర్వహణ"
+                  : language === "hi"
+                  ? "जल प्रबंधन"
+                  : "Water Management"}
               </p>
 
               <p className="text-2xl font-bold text-green-700 mt-2">
-                Smart Monitoring
+                {language === "te"
+                  ? "స్మార్ట్ పర్యవేక్షణ"
+                  : language === "hi"
+                  ? "स्मार्ट निगरानी"
+                  : "Smart Monitoring"}
               </p>
 
             </div>
@@ -774,11 +972,19 @@ export default function FieldDetailsPage() {
             <div className="bg-blue-50 rounded-2xl p-6">
 
               <p className="text-gray-500">
-                Irrigation Status
+                {language === "te"
+                  ? "నీటిపారుదల స్థితి"
+                  : language === "hi"
+                  ? "सिंचाई स्थिति"
+                  : "Irrigation Status"}
               </p>
 
               <p className="text-2xl font-bold text-blue-700 mt-2">
-                Active
+                {language === "te"
+                  ? "యాక్టివ్"
+                  : language === "hi"
+                  ? "सक्रिय"
+                  : "Active"}
               </p>
 
             </div>
@@ -787,63 +993,114 @@ export default function FieldDetailsPage() {
 
         </div>
 
-        {/* =================================================
+        {/* =====================================================
             CROP INFORMATION
-        ================================================= */}
+        ===================================================== */}
 
         <div className="mt-8 bg-white rounded-3xl shadow-xl p-8">
 
           <h2 className="text-3xl font-bold text-green-700 mb-6">
-            🌱 Crop Information
+            🌱{" "}
+            {language === "te"
+              ? "పంట సమాచారం"
+              : language === "hi"
+              ? "फसल की जानकारी"
+              : "Crop Information"}
           </h2>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
 
             <InfoCard
               icon="🌾"
-              title="Crop"
+              title={t.cropType}
               value={field.cropType}
             />
 
             <InfoCard
               icon="💧"
-              title="Water Management"
-              value="Irrigation Monitoring"
+              title={
+                language === "te"
+                  ? "నీటి నిర్వహణ"
+                  : language === "hi"
+                  ? "जल प्रबंधन"
+                  : "Water Management"
+              }
+              value={
+                language === "te"
+                  ? "నీటిపారుదల పర్యవేక్షణ"
+                  : language === "hi"
+                  ? "सिंचाई निगरानी"
+                  : "Irrigation Monitoring"
+              }
             />
 
             <InfoCard
               icon="🌱"
-              title="Growth Monitoring"
-              value="AI Ready"
+              title={
+                language === "te"
+                  ? "పంట వృద్ధి పర్యవేక్షణ"
+                  : language === "hi"
+                  ? "फसल वृद्धि निगरानी"
+                  : "Growth Monitoring"
+              }
+              value={
+                language === "te"
+                  ? "AI సిద్ధంగా ఉంది"
+                  : language === "hi"
+                  ? "AI तैयार"
+                  : "AI Ready"
+              }
             />
 
             <InfoCard
               icon="🤖"
-              title="AI Analysis"
-              value="Enabled"
+              title={
+                language === "te"
+                  ? "AI విశ్లేషణ"
+                  : language === "hi"
+                  ? "AI विश्लेषण"
+                  : "AI Analysis"
+              }
+              value={
+                language === "te"
+                  ? "ప్రారంభించబడింది"
+                  : language === "hi"
+                  ? "सक्षम"
+                  : "Enabled"
+              }
             />
 
           </div>
 
         </div>
 
-        {/* =================================================
+        {/* =====================================================
             LOCATION
-        ================================================= */}
+        ===================================================== */}
 
         <div className="mt-8 bg-white rounded-3xl shadow-xl p-8">
 
           <h2 className="text-3xl font-bold text-green-700">
-            📍 Field Location
+            📍{" "}
+            {language === "te"
+              ? "పొలం ప్రదేశం"
+              : language === "hi"
+              ? "खेत का स्थान"
+              : "Field Location"}
           </h2>
 
           <p className="text-gray-600 mt-3 text-lg">
-            {field.village}, {field.district}, {field.state},{" "}
-            {field.country}
+            {field.village}, {field.district},{" "}
+            {field.state}, {field.country}
           </p>
 
           <p className="text-gray-500 mt-2">
-            Coordinates: {field.latitude}, {field.longitude}
+            {language === "te"
+              ? "కోఆర్డినేట్లు:"
+              : language === "hi"
+              ? "निर्देशांक:"
+              : "Coordinates:"}{" "}
+            {field.latitude}, {field.longitude}
           </p>
 
           <a
@@ -852,39 +1109,85 @@ export default function FieldDetailsPage() {
             rel="noopener noreferrer"
             className="inline-block mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl transition"
           >
-            🗺️ Open Field Location
+            🗺️{" "}
+            {language === "te"
+              ? "పొలం ప్రదేశాన్ని తెరవండి"
+              : language === "hi"
+              ? "खेत का स्थान खोलें"
+              : "Open Field Location"}
           </a>
 
         </div>
 
-        {/* =================================================
+        {/* =====================================================
             FARMING TIPS
-        ================================================= */}
+        ===================================================== */}
 
         <div className="mt-8 bg-white rounded-3xl shadow-xl p-8">
 
           <h2 className="text-3xl font-bold text-green-700 mb-6">
-            🌾 Smart Farming Tips
+            🌾{" "}
+            {language === "te"
+              ? "స్మార్ట్ వ్యవసాయ చిట్కాలు"
+              : language === "hi"
+              ? "स्मार्ट कृषि सुझाव"
+              : "Smart Farming Tips"}
           </h2>
 
           <div className="grid md:grid-cols-3 gap-5">
 
             <Tip
               icon="💧"
-              title="Irrigation"
-              text="Avoid unnecessary irrigation during rainfall and monitor soil moisture before watering."
+              title={
+                language === "te"
+                  ? "నీటిపారుదల"
+                  : language === "hi"
+                  ? "सिंचाई"
+                  : "Irrigation"
+              }
+              text={
+                language === "te"
+                  ? "వర్షం సమయంలో అవసరం లేని నీటిపారుదలను నివారించండి మరియు నీరు పెట్టే ముందు నేల తేమను పర్యవేక్షించండి."
+                  : language === "hi"
+                  ? "बारिश के दौरान अनावश्यक सिंचाई से बचें और पानी देने से पहले मिट्टी की नमी की निगरानी करें।"
+                  : "Avoid unnecessary irrigation during rainfall and monitor soil moisture before watering."
+              }
             />
 
             <Tip
               icon="🌤️"
-              title="Weather"
-              text="Use local weather conditions to plan irrigation and reduce water loss."
+              title={
+                language === "te"
+                  ? "వాతావరణం"
+                  : language === "hi"
+                  ? "मौसम"
+                  : "Weather"
+              }
+              text={
+                language === "te"
+                  ? "నీటి వృథాను తగ్గించడానికి స్థానిక వాతావరణ పరిస్థితులను ఉపయోగించి నీటిపారుదల ప్రణాళిక రూపొందించండి."
+                  : language === "hi"
+                  ? "पानी की बर्बादी कम करने के लिए स्थानीय मौसम की स्थिति के आधार पर सिंचाई की योजना बनाएं।"
+                  : "Use local weather conditions to plan irrigation and reduce water loss."
+              }
             />
 
             <Tip
               icon="🌱"
-              title="Crop Care"
-              text="Monitor crop growth regularly and provide water according to crop requirements."
+              title={
+                language === "te"
+                  ? "పంట సంరక్షణ"
+                  : language === "hi"
+                  ? "फसल देखभाल"
+                  : "Crop Care"
+              }
+              text={
+                language === "te"
+                  ? "పంట పెరుగుదలను క్రమం తప్పకుండా పర్యవేక్షించి, పంట అవసరాలకు అనుగుణంగా నీటిని అందించండి."
+                  : language === "hi"
+                  ? "फसल की वृद्धि की नियमित निगरानी करें और फसल की आवश्यकता के अनुसार पानी दें।"
+                  : "Monitor crop growth regularly and provide water according to crop requirements."
+              }
             />
 
           </div>
@@ -895,6 +1198,10 @@ export default function FieldDetailsPage() {
     </div>
   );
 }
+
+// =====================================================
+// INFO CARD
+// =====================================================
 
 function InfoCard({
   icon,
@@ -919,6 +1226,10 @@ function InfoCard({
     </div>
   );
 }
+
+// =====================================================
+// WEATHER CARD
+// =====================================================
 
 function WeatherCard({
   icon,
@@ -947,6 +1258,10 @@ function WeatherCard({
     </div>
   );
 }
+
+// =====================================================
+// FARMING TIP
+// =====================================================
 
 function Tip({
   icon,
